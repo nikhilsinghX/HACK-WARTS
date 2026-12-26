@@ -1,0 +1,10 @@
+# Exclude backend source, tests, migrations, secrets, and internal markdown docs from Vercel static builds
+backend/
+package.json
+package-lock.json
+node_modules/
+.git/
+**/.env*
+*.md
+render.yaml
+finalist-roster.example.csv

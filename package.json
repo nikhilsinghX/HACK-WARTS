@@ -1,0 +1,20 @@
+{
+  "name": "hackwarts-platform",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Hackwarts unified platform (public frontend, organizer council admin dashboard, and Express/PostgreSQL API)",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "npm --prefix backend run dev",
+    "start": "npm --prefix backend start",
+    "test": "npm --prefix backend test",
+    "test:integration": "npm --prefix backend run test:integration",
+    "db:check": "npm --prefix backend run db:check",
+    "db:status": "npm --prefix backend run db:status",
+    "db:migrate": "npm --prefix backend run db:migrate",
+    "export:archive": "git archive --format=zip --prefix=hackwarts/ -o ../hackwarts-shareable.zip HEAD"
+  }
+}

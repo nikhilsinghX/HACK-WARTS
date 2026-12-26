@@ -1,0 +1,17 @@
+# Secrets & local certificates
+.env
+.env.*
+!.env.example
+backend/.env
+backend/.env.*
+!backend/.env.example
+backend/certs/
+
+# Dependencies, logs & coverage
+node_modules/
+backend/node_modules/
+*.log
+coverage/
+.vitest/
+.DS_Store
+Thumbs.db

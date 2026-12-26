@@ -1,0 +1,39 @@
+# Render Blueprint (Template Only — Do Not Auto-Deploy Without Owner Review)
+services:
+  - type: web
+    name: hackwarts-backend
+    runtime: node
+    plan: free
+    region: singapore
+    branch: preview/finalist-checkin
+    autoDeploy: false
+    buildCommand: npm --prefix backend ci
+    startCommand: npm --prefix backend start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: "10000"
+      - key: CORS_ORIGINS
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: DATABASE_SSL
+        value: "true"
+      - key: DATABASE_POOL_MAX
+        value: "5"
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_ANON_KEY
+        sync: false
+      - key: ADMIN_SESSION_SECRET
+        sync: false
+      - key: EMAIL_MODE
+        value: mock
+      - key: EMAIL_WORKER_ENABLED
+        value: "false"
+      - key: DATABASE_SSL_CA_PATH
+        sync: false
+      - key: FINALIST_CSV
+        sync: false

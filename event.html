@@ -8,6 +8,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Cinzel:wght@600;700&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500;1,700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="icon" href="/favicon.ico?v=e5c4a1f1f5" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon/favicon-32x32.png?v=e5c4a1f1f5">
+  <link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon/favicon-16x16.png?v=e5c4a1f1f5">
+  <link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon/favicon-48x48.png?v=e5c4a1f1f5">
+  <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/favicon-192x192.png?v=e5c4a1f1f5">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/favicon/apple-touch-icon.png?v=e5c4a1f1f5">
   <link rel="stylesheet" href="css/style.css?v=4287af4b9d">
 </head>
 <body data-page="event">
@@ -23,7 +29,7 @@
             <i data-ico="spark" class="ico-gold"></i>
             <h3>Your Entry Has Entered the Goblet</h3>
           </div>
-          <p style="margin:0 0 6px;">Your registration has been received. Reference ID: <strong id="receipt-ref" style="color:var(--gold-highlight);font-family:var(--font-ui);"></strong>. This confirms submission, not final selection. Watch official updates for Round 1 shortlisting.</p>
+          <p style="margin:0 0 6px;">Your registration has been received. Reference ID: <strong id="receipt-ref" style="color:var(--gold-highlight);font-family:var(--font-ui);"></strong>. Save this ID. The team leader will receive the passes for the entire team.</p>
           <p id="receipt-demo" hidden style="margin:0;font-family:var(--font-ui);font-size:12.5px;color:var(--flame-cyan);">Demo entry saved only in this browser. No registration was sent.</p>
           <button id="replay-delivery" aria-haspopup="dialog" class="btn-secondary btn-sm" type="button" hidden style="margin-top:8px;">Replay delivery</button>
         </div>
@@ -73,12 +79,12 @@
           <span class="flow-arrow" aria-hidden="true">→</span>
           <div class="flow-step">
             <img class="flow-art" width="80" height="80" src="assets/img/step-chalice.webp" alt="">
-            <span>It is Delivered to the Goblet</span>
+            <span>Leader Receives All Passes</span>
           </div>
           <span class="flow-arrow" aria-hidden="true">→</span>
           <div class="flow-step">
             <img class="flow-art" width="80" height="80" src="assets/img/step-towers.webp" alt="">
-            <span>Your Entry Awaits Shortlisting</span>
+            <span>Bring Your Pass and College ID</span>
           </div>
         </div>
       </div>
@@ -125,7 +131,7 @@
           <article class="dark-panel info-card">
             <i data-ico="glass" class="ico-lg"></i>
             <h4>Registration Deadline</h4>
-            <p class="info-val">30 Jan 2027</p>
+            <p class="info-val">See invitation</p>
             <p class="info-sub">11:59 PM IST (Tentative)</p>
           </article>
         </div>
@@ -150,15 +156,15 @@
         <div class="journey-nodes" role="list">
           <div class="j-node" role="listitem" tabindex="0">
             <div class="j-icon"><i data-ico="scroll"></i></div>
-            <div><h4>Registrations Open</h4><p>18 Dec 2026 (Tentative)</p></div>
+            <div><h4>Registrations Open</h4><p>After selection on Unstop</p></div>
           </div>
           <div class="j-node" role="listitem" tabindex="0">
             <div class="j-icon"><i data-ico="glass"></i></div>
-            <div><h4>Registrations Close</h4><p>30 Jan 2027 (Tentative)</p></div>
+            <div><h4>Registrations Close</h4><p>See invitation (Tentative)</p></div>
           </div>
           <div class="j-node" role="listitem" tabindex="0">
             <div class="j-icon"><i data-ico="map"></i></div>
-            <div><h4>Final Briefing (Online)</h4><p>Round 1 Results: 7 Feb 2027</p></div>
+            <div><h4>Final Briefing (Online)</h4><p>Watch for organizer updates</p></div>
           </div>
           <div class="j-node highlight" role="listitem" tabindex="0">
             <div class="j-icon"><i data-ico="spark"></i></div>
@@ -315,7 +321,7 @@
               </div>
               <div class="faq-item">
                 <button class="faq-btn" type="button" aria-expanded="false" aria-controls="faq-3"><span>How does Round 1 shortlisting work?</span><span class="faq-toggle">+</span></button>
-                <div id="faq-3" class="faq-ans" hidden>Round 1 is an online shortlisting round where teams submit initial ideas &amp; prototypes, judged on innovation, feasibility, and problem relevance. Results are tentatively on 7 Feb 2027.</div>
+                <div id="faq-3" class="faq-ans" hidden>Initial registration and selection take place on Unstop. Only invited team leaders should complete offline registration here.</div>
               </div>
               <div class="faq-item">
                 <button class="faq-btn" type="button" aria-expanded="false" aria-controls="faq-4"><span>Are AI tools allowed?</span><span class="faq-toggle">+</span></button>
@@ -352,7 +358,7 @@
     <!-- 7. FINAL CTA -->
     <section class="final-cta">
       <div class="wrap">
-        <a class="btn-primary btn-lg" href="register.html"><i data-ico="quill"></i> Register for Hackwarts →</a>
+        <a class="btn-primary btn-lg" href="register.html"><i data-ico="quill"></i> Register Your Finalist Team →</a>
       </div>
     </section>
 
@@ -367,7 +373,7 @@
           <li><strong>Eligibility:</strong> Open to students from any college. Registration fee is free.</li>
           <li><strong>Team Size:</strong> 3 to 5 members per team.</li>
           <li><strong>Core Theme:</strong> Open Innovation; Web3-based decentralized solutions are preferred.</li>
-          <li><strong>Round 1 (Online):</strong> Submit initial idea &amp; prototype. Shortlisted on innovation, feasibility, and problem relevance.</li>
+          <li><strong>Round 1 (Online):</strong> Follow organizer updates on Unstop.</li>
           <li><strong>Round 2 (24-Hour Offline Final):</strong> Held at Inderprastha Engineering College (IPEC), Ghaziabad on 13–14 Feb 2027 (tentative).</li>
           <li><strong>Integrity:</strong> Original work only. Disclose all AI tools and open-source libraries used.</li>
           <li><strong>Code of Conduct:</strong> Respectful, inclusive behavior is mandatory across all channels and campus spaces.</li>
@@ -378,9 +384,9 @@
 
   </main>
   <div id="site-footer"></div>
-  <script src="js/config.js?v=211b83893f"></script>
+  <script src="js/config.js?v=finalists09"></script>
   <script src="js/art.js?v=fc519bd758"></script>
-  <script src="js/main.js?v=a57c62a4fc"></script>
+  <script src="js/main.js?v=finalists09"></script>
   <script src="js/magic.js?v=74801144de"></script>
 </body>
 </html>
