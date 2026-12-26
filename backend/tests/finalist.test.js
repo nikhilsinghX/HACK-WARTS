@@ -5,6 +5,16 @@ import {renderEmailTemplate,createEmailSender} from "../src/services/email.servi
 import {parseEnv} from "../src/config/env.js";
 import {evaluateEmailRetryEligibility} from "../src/services/admin.service.js";
 
+it("queues Gmail jobs without SMTP credentials and blocks local delivery", async () => {
+  const env = { EMAIL_MODE: "gmail", GMAIL_QUEUE_ONLY: "true" };
+  const config = parseEnv(env);
+  expect(config).toMatchObject({ emailMode: "gmail", emailWorkerEnabled: false, gmailQueueOnly: true });
+  await expect(createEmailSender(config).deliverJob(null, {})).rejects.toThrow("queue-only");
+  for (const incompatible of [{EMAIL_WORKER_ENABLED:"true"}, {EMAIL_MODE:"mock"}, {GMAIL_APP_PASSWORD:"dummy"}]) {
+    expect(() => parseEnv({...env, ...incompatible})).toThrow("GMAIL_QUEUE_ONLY");
+  }
+});
+
 it("matches both roster columns on the same row, tolerating BOM, spaces and case",()=>{
  const csv='\uFEFFteam_name,leader_email\n"Stars, East",Lead@example.org\nWest,other@example.org';
  expect(eligible(csv," Stars, East ","lead@example.org")).toBe(true);

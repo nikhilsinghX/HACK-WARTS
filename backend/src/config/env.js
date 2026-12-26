@@ -69,6 +69,7 @@ const rawEnvSchema = z.object({
 
   EMAIL_MODE: z.enum(["mock", "resend", "gmail"]).default("mock"),
   EMAIL_WORKER_ENABLED: booleanString("false"),
+  GMAIL_QUEUE_ONLY: booleanString("false"),
   EMAIL_WORKER_POLL_MS: z.coerce.number().int().min(500).max(300000).default(5000),
   RESEND_API_KEY: z.string().optional(),
   RESEND_FROM: z.string().optional(),
@@ -91,7 +92,9 @@ export function parseEnv(sourceEnv = process.env) {
   const gmailUser=sourceEnv.GMAIL_USER?.trim();
   const gmailPassword=sourceEnv.GMAIL_APP_PASSWORD?.replace(/\s/g,"");
   const gmailLimit=Number(sourceEnv.GMAIL_DAILY_LIMIT || 150);
-  if(data.EMAIL_MODE==="gmail" && (!/^[a-z0-9._+%-]+@gmail\.com$/i.test(gmailUser || "") || !gmailPassword || !Number.isInteger(gmailLimit) || gmailLimit<1 || gmailLimit>350))
+  if (data.GMAIL_QUEUE_ONLY && (data.EMAIL_MODE !== "gmail" || data.EMAIL_WORKER_ENABLED || gmailPassword))
+    throw Error("GMAIL_QUEUE_ONLY requires gmail mode, a disabled worker and no Gmail password");
+  if(data.EMAIL_MODE==="gmail" && !data.GMAIL_QUEUE_ONLY && (!/^[a-z0-9._+%-]+@gmail\.com$/i.test(gmailUser || "") || !gmailPassword || !Number.isInteger(gmailLimit) || gmailLimit<1 || gmailLimit>350))
     throw Error("Gmail needs GMAIL_USER, GMAIL_APP_PASSWORD and a daily limit of 1–350");
   const releaseAt=sourceEnv.PASS_RELEASE_AT;
   if(releaseAt && (!Number.isFinite(Date.parse(releaseAt)) || !/(Z|[+-]\d\d:\d\d)$/.test(releaseAt))) throw Error("Use ISO date with timezone for PASS_RELEASE_AT");
@@ -186,6 +189,7 @@ export function parseEnv(sourceEnv = process.env) {
     roster:sourceEnv.FINALIST_CSV, reporting:sourceEnv.REPORTING_INSTRUCTIONS, releaseAt,
     gmailUser, gmailPassword, gmailLimit,
     emailMode: data.EMAIL_MODE,
+    gmailQueueOnly: data.GMAIL_QUEUE_ONLY,
     emailWorkerEnabled: data.EMAIL_WORKER_ENABLED,
     emailWorkerPollMs: data.EMAIL_WORKER_POLL_MS,
     resendApiKey,

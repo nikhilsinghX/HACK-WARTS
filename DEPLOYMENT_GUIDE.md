@@ -7,9 +7,11 @@
 ## 1. Render (Backend Web Service + Email Worker)
 
 A starter Blueprint template is provided in [render.yaml](./render.yaml):
-- **Root Directory**: `backend`
-- **Build Command**: `npm install`
-- **Start Command**: `npm start`
+- Leave Root Directory blank to include the frontend.
+- Build with `npm --prefix backend ci` and start with `npm --prefix backend start`.
+- The preview uses mock mail. Mount the database CA and preview roster as secret files
+  and supply their absolute paths. Follow [the finalist guide](FINALIST-GUIDE.md)
+  for the separate Gmail worker. The Resend instructions apply only to Resend.
 - **Health Check Path**: `/api/health`
 - **Reverse Proxy**: `app.set("trust proxy", 1)` is explicitly enabled in production (`src/app.js`) so Express rate limiting reads client IPs accurately behind Render's proxy.
 - **Required Render Environment Variables**:

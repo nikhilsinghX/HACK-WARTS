@@ -36,6 +36,17 @@ The shared URL alone does not restrict access. Without a roster, anyone with the
 
 ## Mail setup and timing
 
+For a split deployment, build from the repository root with `npm --prefix backend ci`
+and run `npm --prefix backend start` so the server can serve the Council and public assets.
+Set CORS_ORIGINS to the exact HTTPS origin. Verify /api/ready and /admin before inviting teams.
+
+For a real release, set EMAIL_MODE=gmail, GMAIL_QUEUE_ONLY=true and
+EMAIL_WORKER_ENABLED=false on the web host. Omit GMAIL_APP_PASSWORD there.
+Set PASS_RELEASE_AT and REPORTING_INSTRUCTIONS on that host before registration.
+Use the settings below on a trusted worker connected to the same database,
+with GMAIL_QUEUE_ONLY=false. Keep that worker online while sending.
+Review pending Gmail jobs before starting it. Check-in itself sends no mail.
+
 Keep mock mode for practice. To simulate processing set EMAIL_WORKER_ENABLED=true and restart in mock mode. Nothing goes to an inbox. Mock jobs stay mock even after switching providers.
 
 Before accepting real registrations, configure these private server variables. Use a Gmail account that supports app passwords. Never put secrets in frontend JS, Git, screenshots or chat.

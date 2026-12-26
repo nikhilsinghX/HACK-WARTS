@@ -254,6 +254,9 @@ export function createEmailSender(config, { gmailClient = null, resendClient = n
 
   return {
     async deliverJob(pool, job) {
+      if (config.gmailQueueOnly) {
+        throw nonRetriableError("Delivery disabled on queue-only host", "QUEUE_ONLY");
+      }
       const jobDeliveryMode = resolveJobDeliveryMode(job);
 
       if (jobDeliveryMode === "unknown") {

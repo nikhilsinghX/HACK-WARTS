@@ -4,9 +4,11 @@ services:
     name: hackwarts-backend
     runtime: node
     plan: free
-    rootDir: backend
-    buildCommand: npm install
-    startCommand: npm start
+    region: singapore
+    branch: preview/finalist-checkin
+    autoDeploy: false
+    buildCommand: npm --prefix backend ci
+    startCommand: npm --prefix backend start
     healthCheckPath: /api/health
     envVars:
       - key: NODE_ENV
@@ -31,9 +33,7 @@ services:
         value: mock
       - key: EMAIL_WORKER_ENABLED
         value: "false"
-      - key: RESEND_API_KEY
+      - key: DATABASE_SSL_CA_PATH
         sync: false
-      - key: RESEND_FROM
-        sync: false
-      - key: RESEND_WEBHOOK_SECRET
+      - key: FINALIST_CSV
         sync: false
