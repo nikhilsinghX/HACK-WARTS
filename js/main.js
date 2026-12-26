@@ -37,7 +37,7 @@
     ["about.html#contact", "contact", "Contact"]
   ];
   var ctaHtml = C.REG_OPEN
-    ? '<a class="btn-primary header-cta" href="register.html">' + window.hwIco("quill") + ' Register Now</a>'
+    ? '<a class="btn-primary header-cta" href="register.html">' + window.hwIco("quill") + ' Finalist Registration</a>'
     : '<span class="btn-primary header-cta" aria-disabled="true">Registration Closed</span>';
 
   var headerEl = $("#site-header");
@@ -89,6 +89,7 @@
               '<a href="event.html#faq">FAQ</a>' +
               '<a href="privacy.html">Privacy</a>' +
               '<button id="fx-toggle" class="fx-btn" type="button" aria-pressed="true">Magic effects: on</button>' +
+              (page === "home" ? '<a id="admin-council-link" class="fx-btn admin-council-btn" href="/admin">Admin Council</a>' : '') +
             '</div>' +
           '</div>' +
         '</div>' +
@@ -982,61 +983,61 @@
 
   /* ---------- 6. Live Countdown (Home & Event Details) ---------- */
   var cdContainers = $$("[data-countdown]");
-  if (cdContainers.length) {
-    var startMs = C.EVENT_START ? new Date(C.EVENT_START).getTime() : null;
-    var endMs = C.EVENT_END ? new Date(C.EVENT_END).getTime() : null;
-
-    function updateCountdowns() {
-      var now = Date.now();
-      cdContainers.forEach(function (box) {
-        if (!startMs || isNaN(startMs)) {
-          box.innerHTML = '<p class="cd-meta" style="font-size:14px;color:var(--ivory);">Date to be announced</p>';
-          box._cdReady = false;
-          return;
-        }
-        var diff = startMs - now;
-        if (diff <= 0) {
-          var msg = (endMs && now > endMs) ? "Event concluded" : "Hackwarts is live!";
-          box.innerHTML = '<p style="font-family:var(--font-head);font-size:20px;color:var(--gold-highlight);margin:8px 0;">' + msg + '</p>';
-          box._cdReady = false;
-          return;
-        }
-        var sec = Math.floor(diff / 1000);
-        var vals = [
-          Math.floor(sec / 86400),
-          Math.floor((sec % 86400) / 3600),
-          Math.floor((sec % 3600) / 60),
-          sec % 60
-        ];
-        var pad = function (n) { return (n < 10 ? "0" : "") + n; };
-        if (!box._cdReady) {
-          var units = ["Days", "Hours", "Minutes", "Seconds"];
-          box.innerHTML =
-            '<div class="cd-grid" role="timer" aria-label="Time remaining until Hackwarts">' +
-            units.map(function (u) {
-              return '<div class="cd-box"><span class="cd-num">--</span><span class="cd-unit">' + u + '</span></div>';
-            }).join('<span class="cd-sep" aria-hidden="true">:</span>') +
-            '</div>';
-          box._cdBoxes = $$(".cd-box", box);
-          box._cdNums = $$(".cd-num", box);
-          box._cdPrev = [];
-          box._cdReady = true;
-        }
-        vals.forEach(function (v, idx) {
-          var str = pad(v);
-          if (box._cdPrev[idx] !== str && box._cdNums[idx]) {
-            box._cdNums[idx].textContent = str;
-            if (box._cdPrev[idx] !== undefined && box._cdBoxes[idx] && !reduced) {
-              var b = box._cdBoxes[idx];
-              b.classList.remove("cd-tick");
-              void b.offsetWidth;
-              b.classList.add("cd-tick");
-            }
-            box._cdPrev[idx] = str;
+  var startMs = C.EVENT_START ? new Date(C.EVENT_START).getTime() : null;
+  var endMs = C.EVENT_END ? new Date(C.EVENT_END).getTime() : null;
+  function updateCountdowns() {
+    if (!cdContainers.length) return;
+    var now = Date.now();
+    cdContainers.forEach(function (box) {
+      if (!startMs || isNaN(startMs)) {
+        box.innerHTML = '<p class="cd-meta" style="font-size:14px;color:var(--ivory);">Date to be announced</p>';
+        box._cdReady = false;
+        return;
+      }
+      var diff = startMs - now;
+      if (diff <= 0) {
+        var msg = (endMs && now > endMs) ? "Event concluded" : "Hackwarts is live!";
+        box.innerHTML = '<p style="font-family:var(--font-head);font-size:20px;color:var(--gold-highlight);margin:8px 0;">' + msg + '</p>';
+        box._cdReady = false;
+        return;
+      }
+      var sec = Math.floor(diff / 1000);
+      var vals = [
+        Math.floor(sec / 86400),
+        Math.floor((sec % 86400) / 3600),
+        Math.floor((sec % 3600) / 60),
+        sec % 60
+      ];
+      var pad = function (n) { return (n < 10 ? "0" : "") + n; };
+      if (!box._cdReady) {
+        var units = ["Days", "Hours", "Minutes", "Seconds"];
+        box.innerHTML =
+          '<div class="cd-grid" role="timer" aria-label="Time remaining until Hackwarts">' +
+          units.map(function (u) {
+            return '<div class="cd-box"><span class="cd-num">--</span><span class="cd-unit">' + u + '</span></div>';
+          }).join('<span class="cd-sep" aria-hidden="true">:</span>') +
+          '</div>';
+        box._cdBoxes = $$(".cd-box", box);
+        box._cdNums = $$(".cd-num", box);
+        box._cdPrev = [];
+        box._cdReady = true;
+      }
+      vals.forEach(function (v, idx) {
+        var str = pad(v);
+        if (box._cdPrev[idx] !== str && box._cdNums[idx]) {
+          box._cdNums[idx].textContent = str;
+          if (box._cdPrev[idx] !== undefined && box._cdBoxes[idx] && !reduced) {
+            var b = box._cdBoxes[idx];
+            b.classList.remove("cd-tick");
+            void b.offsetWidth;
+            b.classList.add("cd-tick");
           }
-        });
+          box._cdPrev[idx] = str;
+        }
       });
-    }
+    });
+  }
+  if (cdContainers.length) {
     updateCountdowns();
     setInterval(updateCountdowns, 1000);
     document.addEventListener("visibilitychange", function () { if (!document.hidden) updateCountdowns(); });
@@ -1127,7 +1128,7 @@
             refEl.parentNode.replaceChildren(
               "Your registration has been confirmed by the Hackwarts backend. Reference ID: ",
               refEl,
-              ". Save this ID for campus check-in and watch official updates for Round 1 shortlisting (7 Feb 2027, tentative)."
+              ". Save this ID. Your team leader will receive all individual entry passes by email."
             );
           }
         }
@@ -1216,7 +1217,12 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload)
         }).then(function (r) {
-          if (!r.ok) throw new Error("Server returned " + r.status);
+          if (!r.ok) {
+            return r.json().catch(function () { return {}; }).then(function (errJson) {
+              var msg = (errJson && errJson.error && errJson.error.message) || ("Server returned " + r.status);
+              throw new Error(msg);
+            });
+          }
           return r.json().catch(function () { return {}; });
         }).then(function () {
           cSubmitting = false;
@@ -1473,9 +1479,10 @@
         subBtn.textContent = "Submitting Entry to the Goblet...";
         var payload = collectData();
         payload.clientToken = clientToken;
+        payload.policyVersion = C.CONSENT_POLICY_VERSION || "1.0";
         function finish(res) {
           regForm.removeAttribute("aria-busy");
-          sessionStorage.setItem("hw_receipt", JSON.stringify({ reference: res.reference, demo: res.demo, team: payload.team, track: payload.track }));
+          sessionStorage.setItem("hw_receipt", JSON.stringify({ reference: res.reference, demo: Boolean(res.demo), team: payload.team, track: payload.track }));
           sessionStorage.setItem("hw_anim", "1");
           window.location.href = "event.html";
         }
@@ -1497,20 +1504,23 @@
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(payload)
           }).then(function (r) {
-            if (!r.ok) throw new Error("Server returned " + r.status);
+            if (!r.ok) {
+              return r.json().catch(function () { return {}; }).then(function (errJson) {
+                var detailMsg = "";
+                if (errJson && errJson.error && Array.isArray(errJson.error.details) && errJson.error.details.length) {
+                  detailMsg = errJson.error.details.map(function (d) { return d.message; }).join("; ");
+                }
+                var msg = detailMsg || (errJson && errJson.error && errJson.error.message) || ("Server returned " + r.status);
+                throw new Error(msg);
+              });
+            }
             return r.json();
           }).then(function (j) {
             if (!j || !j.reference) throw new Error("Missing reference ID from server");
             finish({ reference: j.reference, demo: false });
           }).catch(fail);
         } else {
-          setTimeout(function () {
-            var ref = "HW-" + Math.random().toString(36).slice(2, 8).toUpperCase();
-            var list = JSON.parse(ls("hw_demo_entries") || "[]");
-            list.push({ reference: ref, at: new Date().toISOString(), data: payload });
-            ls("hw_demo_entries", JSON.stringify(list));
-            finish({ reference: ref, demo: true });
-          }, 550);
+          fail(new Error("Registration API endpoint is not configured"));
         }
       });
     }
@@ -3617,5 +3627,112 @@
         syncStaticAndMotionState();
       });
     }
+  })();
+
+  /* ---------- 24. Dynamic Backend Config & Tracks Sync (Phase 7) ---------- */
+  (function hydrateBackendConfig() {
+    if (!window.fetch || !window.location || !/^https?:$/i.test(window.location.protocol)) return;
+    if (!C.EVENT_API_URL || !C.TRACKS_API_URL) return;
+
+    Promise.all([
+      fetch(C.EVENT_API_URL, { headers: { Accept: "application/json" } }).then(function (r) {
+        return r.ok ? r.json() : null;
+      }).catch(function () { return null; }),
+      fetch(C.TRACKS_API_URL, { headers: { Accept: "application/json" } }).then(function (r) {
+        return r.ok ? r.json() : null;
+      }).catch(function () { return null; })
+    ]).then(function (results) {
+      var evPayload = results[0] && results[0].event;
+      var trPayload = results[1] && results[1].tracks;
+
+      if (evPayload) {
+        if (typeof evPayload.regOpen === "boolean") C.REG_OPEN = evPayload.regOpen;
+        if (evPayload.minTeamSize) C.MIN_TEAM = Math.max(3, Number(evPayload.minTeamSize) || 3);
+        if (evPayload.maxTeamSize) C.MAX_TEAM = Math.min(5, Number(evPayload.maxTeamSize) || 5);
+        if (evPayload.eventStartAt) C.EVENT_START = evPayload.eventStartAt;
+        if (evPayload.eventEndAt) C.EVENT_END = evPayload.eventEndAt;
+        if (evPayload.regDeadlineAt) C.REG_DEADLINE = evPayload.regDeadlineAt;
+        if (evPayload.consentPolicyVersion) C.CONSENT_POLICY_VERSION = evPayload.consentPolicyVersion;
+        if (evPayload.venue) C.VENUE = evPayload.venue;
+
+        startMs = C.EVENT_START ? new Date(C.EVENT_START).getTime() : null;
+        endMs = C.EVENT_END ? new Date(C.EVENT_END).getTime() : null;
+        updateCountdowns();
+
+        var deadlinePassed = C.REG_DEADLINE && !isNaN(new Date(C.REG_DEADLINE).getTime()) && new Date(C.REG_DEADLINE).getTime() < Date.now();
+        var effectivelyClosed = !C.REG_OPEN || deadlinePassed;
+        var ctaEl = $(".header-cta");
+        if (ctaEl && effectivelyClosed) {
+          ctaEl.textContent = "Registration Closed";
+          ctaEl.setAttribute("aria-disabled", "true");
+          ctaEl.removeAttribute("href");
+        }
+
+        if (page === "register" && effectivelyClosed) {
+          var prog = $(".progress-chips");
+          if (prog) prog.hidden = true;
+          var fWrap = $("#reg-form-wrap");
+          if (fWrap) {
+            fWrap.hidden = false;
+            fWrap.innerHTML = '<h3>Registration Closed</h3><p>Entries are currently closed. Visit <a href="event.html" style="color:var(--burgundy);text-decoration:underline;">Event Details</a> or email ' + C.EMAIL + '.</p>';
+          }
+          return;
+        }
+
+        var sizeSelEl = $("#team-size");
+        if (sizeSelEl) {
+          var prevSize = sizeSelEl.value;
+          sizeSelEl.innerHTML = "";
+          for (var s = (C.MIN_TEAM || 3); s <= (C.MAX_TEAM || 5); s++) {
+            var opt = document.createElement("option");
+            opt.value = String(s);
+            opt.textContent = s + " Members";
+            sizeSelEl.appendChild(opt);
+          }
+          if (prevSize && Number(prevSize) >= C.MIN_TEAM && Number(prevSize) <= C.MAX_TEAM) {
+            sizeSelEl.value = prevSize;
+          }
+          sizeSelEl.dispatchEvent(new Event("change"));
+        }
+      }
+
+      if (Array.isArray(trPayload) && trPayload.length) {
+        C.TRACKS = trPayload.map(function (t) {
+          return { id: t.slug, name: t.name, house: t.house, desc: t.description };
+        });
+        var tOpts = $("#track-options");
+        if (tOpts) {
+          var checkedRadio = $('input[name="track"]:checked', tOpts);
+          var prevChoice = checkedRadio ? checkedRadio.value : null;
+          tOpts.replaceChildren();
+          var matchedPrev = false;
+          C.TRACKS.forEach(function (track, idx) {
+            var label = document.createElement("label");
+            var radio = document.createElement("input");
+            radio.type = "radio";
+            radio.name = "track";
+            radio.value = track.name;
+            radio.required = true;
+            var isSel = prevChoice ? track.name === prevChoice : idx === 0;
+            if (isSel) matchedPrev = true;
+            radio.checked = isSel;
+            var banner = document.createElement("img");
+            banner.src = "assets/img/banner-" + track.id + ".webp";
+            banner.alt = "";
+            var title = document.createElement("strong");
+            title.textContent = track.name;
+            var description = document.createElement("span");
+            description.textContent = track.desc;
+            label.append(radio, banner, title, description);
+            tOpts.appendChild(label);
+          });
+          if (!matchedPrev) {
+            var firstRadio = $('input[name="track"]', tOpts);
+            if (firstRadio) firstRadio.checked = true;
+          }
+          tOpts.dispatchEvent(new Event("change"));
+        }
+      }
+    });
   })();
 })();

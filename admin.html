@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Organizer Council — Hackwarts Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Cinzel:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="icon" href="/favicon.ico?v=e5c4a1f1f5" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon/favicon-32x32.png?v=e5c4a1f1f5">
+  <link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon/favicon-16x16.png?v=e5c4a1f1f5">
+  <link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon/favicon-48x48.png?v=e5c4a1f1f5">
+  <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/favicon-192x192.png?v=e5c4a1f1f5">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/favicon/apple-touch-icon.png?v=e5c4a1f1f5">
+  <link rel="stylesheet" href="/css/admin.css">
+</head>
+<body data-page="admin">
+  <header class="adm-header">
+    <div class="adm-header-inner">
+      <a class="adm-brand" href="/index.html">
+        <img src="/assets/img/masthead-crest.webp" alt="" width="44" height="36">
+        <div>
+          <strong>Hackwarts Council</strong>
+          <span>Organizer Operations Portal</span>
+        </div>
+      </a>
+      <div class="adm-user-bar" id="adm-user-bar" hidden>
+        <span class="adm-role-pill" id="adm-role-badge"></span>
+        <span class="adm-user-name" id="adm-user-name"></span>
+        <button type="button" id="adm-logout-btn" class="adm-btn adm-btn-ghost">Sign Out</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="adm-main">
+    <!-- Login View -->
+    <section id="adm-login-view" class="adm-login-card" aria-labelledby="adm-login-title">
+      <p class="adm-kicker">AUTHORIZED ORGANIZERS ONLY</p>
+      <h1 id="adm-login-title">Enter the Organizer Council</h1>
+      <p class="adm-sub">Sign in with your Supabase-verified HackSphere organizer credentials.</p>
+      <div id="adm-login-error" class="adm-alert adm-alert-err" role="alert" hidden></div>
+      <form id="adm-login-form" class="adm-form" novalidate>
+        <label class="adm-field">
+          <span>Email Address</span>
+          <input id="adm-login-email" name="email" type="email" autocomplete="email" required placeholder="organizer@hacksphere.org">
+        </label>
+        <label class="adm-field">
+          <span>Password</span>
+          <input id="adm-login-password" name="password" type="password" autocomplete="current-password" required minlength="6" placeholder="••••••••••••">
+        </label>
+        <button type="submit" id="adm-login-submit" class="adm-btn adm-btn-gold">Enter Portal</button>
+      </form>
+      <p class="adm-foot-note"><a href="/index.html">← Return to Public Hackwarts Site</a></p>
+    </section>
+
+    <!-- Dashboard Shell -->
+    <section id="adm-app-view" class="adm-shell" hidden>
+      <nav class="adm-tabs" aria-label="Dashboard sections">
+        <button type="button" class="adm-tab is-active" data-tab="overview">Overview</button>
+        <button type="button" class="adm-tab" data-tab="teams">Teams &amp; Passes</button>
+        <button type="button" class="adm-tab" data-tab="contact" data-perm="manage_contact">Owl Post</button>
+        <button type="button" class="adm-tab" data-tab="emails" data-perm="manage_emails">Email Queue</button>
+        <button type="button" class="adm-tab" data-tab="settings" data-perm="manage_settings">Event Settings</button>
+        <button type="button" class="adm-tab" data-tab="organizers" data-perm="manage_organizers">Organizers</button>
+        <button type="button" class="adm-tab" data-tab="attendance" data-perm="decide_teams">Check-in</button>
+        <button type="button" class="adm-tab" data-tab="audit" data-perm="view_audit_logs">Audit Logs</button>
+      </nav>
+
+      <div id="adm-banner" class="adm-alert" role="status" hidden></div>
+
+      <!-- TAB: Overview -->
+      <section id="tab-overview" class="adm-panel-group">
+        <div class="adm-kpi-grid" id="adm-kpi-grid"></div>
+        <div class="adm-two-col">
+          <div class="adm-card">
+            <h2>Track Breakdown</h2>
+            <div id="adm-track-stats"></div>
+          </div>
+          <div class="adm-card">
+            <h2>Email Queue Health</h2>
+            <div id="adm-email-stats"></div>
+          </div>
+        </div>
+        <div class="adm-card">
+          <h2>Recent Registrations</h2>
+          <div class="adm-table-wrap">
+            <table class="adm-table">
+              <thead>
+                <tr><th>Reference</th><th>Team</th><th>Track</th><th>Size</th><th>Status</th><th>Submitted</th></tr>
+              </thead>
+              <tbody id="adm-recent-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: Teams & Passes -->
+      <section id="tab-teams" class="adm-panel-group" hidden>
+        <div class="adm-toolbar">
+          <input id="f-team-q" type="search" placeholder="Search reference, team, participant, email...">
+          <select id="f-team-status" aria-label="Filter by status">
+            <option value="">All Statuses</option>
+            <option value="submitted">Submitted</option>
+            <option value="shortlisted">Shortlisted</option>
+            <option value="approved">Approved</option>
+            <option value="checked_in">Checked In</option>
+            <option value="rejected">Rejected</option>
+            <option value="cancelled">Cancelled</option>
+            <option value="withdrawn">Withdrawn</option>
+          </select>
+          <select id="f-team-track" aria-label="Filter by track">
+            <option value="">All Tracks</option>
+            <option value="innovate">Innovate</option>
+            <option value="create">Create</option>
+            <option value="automate">Automate</option>
+            <option value="beyond">Beyond</option>
+          </select>
+          <select id="f-team-sort" aria-label="Sort by">
+            <option value="submitted_at:desc">Newest First</option>
+            <option value="submitted_at:asc">Oldest First</option>
+            <option value="team_name:asc">Team Name (A–Z)</option>
+            <option value="status:asc">Status</option>
+          </select>
+          <button type="button" id="btn-team-refresh" class="adm-btn adm-btn-gold">Apply</button>
+          <a id="btn-export-teams" class="adm-btn adm-btn-ghost" data-perm="export_data" href="/api/admin/exports/teams.csv">Export Teams CSV</a>
+          <a id="btn-export-parts" class="adm-btn adm-btn-ghost" data-perm="export_data" href="/api/admin/exports/participants.csv">Export Participants CSV</a>
+        </div>
+
+        <div class="adm-split">
+          <div class="adm-card">
+            <div class="adm-table-wrap">
+              <table class="adm-table">
+                <thead>
+                  <tr><th>Reference</th><th>Team</th><th>Track</th><th>Leader</th><th>Status</th><th>Action</th></tr>
+                </thead>
+                <tbody id="adm-teams-tbody"></tbody>
+              </table>
+            </div>
+            <div class="adm-pager">
+              <button type="button" id="btn-prev-page" class="adm-btn adm-btn-ghost">← Prev</button>
+              <span id="adm-page-info">Page 1</span>
+              <button type="button" id="btn-next-page" class="adm-btn adm-btn-ghost">Next →</button>
+            </div>
+          </div>
+
+          <aside id="adm-team-detail" class="adm-card adm-detail-pane" hidden>
+            <div class="adm-detail-head">
+              <div>
+                <h2 id="dt-team-name">Select a Team</h2>
+                <p id="dt-team-meta" class="adm-muted"></p>
+              </div>
+              <span id="dt-team-status" class="adm-status-badge"></span>
+            </div>
+
+            <div class="adm-actions-box">
+              <h3>Organizer Review &amp; Actions</h3>
+              <label class="adm-field">
+                <span>Review Remarks</span>
+                <textarea id="dt-remarks" rows="2" placeholder="Internal review notes..."></textarea>
+              </label>
+              <div class="adm-btn-row">
+                <button type="button" id="btn-save-remarks" class="adm-btn adm-btn-ghost">Save Remarks</button>
+
+
+
+                <button type="button" class="adm-btn adm-btn-red" data-status-action="cancelled" data-perm="decide_teams">Cancel</button>
+
+              </div>
+            </div>
+
+            <h3>Participants &amp; Official Passes</h3>
+            <div id="dt-participants"></div>
+
+            <h3>Status History</h3>
+            <ul id="dt-history" class="adm-history-list"></ul>
+          </aside>
+        </div>
+      </section>
+
+      <!-- TAB: Owl Post -->
+      <section id="tab-contact" class="adm-panel-group" hidden>
+        <div class="adm-card">
+          <div class="adm-owl-head">
+            <div>
+              <h2>Owl Post Inquiries</h2>
+              <p class="adm-muted">Review incoming participant, mentor, and sponsorship inquiries sent via the Contact form.</p>
+            </div>
+            <div id="adm-contact-meta" class="adm-muted" aria-live="polite"></div>
+          </div>
+
+          <div class="adm-owl-summary" id="adm-contact-summary" aria-label="Message counts summary">
+            <div class="adm-owl-stat">
+              <strong id="cnt-contact-total">0</strong>
+              <span>Total Messages</span>
+            </div>
+            <div class="adm-owl-stat adm-owl-stat-new">
+              <strong id="cnt-contact-new">0</strong>
+              <span>New</span>
+            </div>
+            <div class="adm-owl-stat adm-owl-stat-replied">
+              <strong id="cnt-contact-replied">0</strong>
+              <span>Replied</span>
+            </div>
+            <div class="adm-owl-stat adm-owl-stat-archived">
+              <strong id="cnt-contact-archived">0</strong>
+              <span>Archived</span>
+            </div>
+          </div>
+
+          <div class="adm-toolbar adm-owl-toolbar">
+            <input type="search" id="f-contact-q" placeholder="Search sender name, email, category, or message..." aria-label="Search Owl Post messages">
+            <button type="button" id="btn-contact-clear" class="adm-btn adm-btn-ghost" hidden>Clear Search</button>
+            <select id="f-contact-status" aria-label="Contact status filter">
+              <option value="">All Messages</option>
+              <option value="received">New</option>
+              <option value="replied">Replied</option>
+              <option value="archived">Archived</option>
+            </select>
+            <button type="button" id="btn-contact-refresh" class="adm-btn adm-btn-ghost">Refresh</button>
+          </div>
+          <div id="adm-contact-list" class="adm-list-grid"></div>
+        </div>
+      </section>
+
+      <!-- TAB: Email Queue -->
+      <section id="tab-emails" class="adm-panel-group" hidden>
+        <div class="adm-card adm-eq-card">
+          <div class="adm-eq-head">
+            <div>
+              <h2>Email Queue</h2>
+              <p class="adm-muted">Monitor queued, simulated, live, and historical email jobs with IST timestamps and server-side search.</p>
+            </div>
+            <div id="adm-email-meta" class="adm-muted adm-eq-meta" aria-live="polite"></div>
+          </div>
+
+          <div id="adm-eq-env-banner" class="adm-eq-env" role="status" aria-live="polite">
+            <div class="adm-eq-env-main">
+              <span id="adm-eq-mode-pill" class="adm-eq-env-pill adm-eq-env-unknown">CHECKING MODE</span>
+              <div class="adm-eq-env-copy">
+                <strong id="adm-eq-mode-title">Checking delivery environment…</strong>
+                <span id="adm-eq-mode-desc" class="adm-muted">Reading non-sensitive server configuration.</span>
+              </div>
+            </div>
+            <div class="adm-eq-worker-wrap">
+              <span id="adm-eq-worker-pill" class="adm-eq-worker-pill adm-eq-worker-unknown">Status Unavailable</span>
+              <span id="adm-eq-worker-note" class="adm-muted adm-eq-worker-note"></span>
+            </div>
+          </div>
+
+          <div class="adm-eq-summary" id="adm-eq-summary" aria-label="Email queue status totals">
+            <button type="button" class="adm-eq-stat is-active" data-eq-status="" aria-pressed="true">
+              <strong id="cnt-eq-total">0</strong>
+              <span>Total Email Jobs</span>
+            </button>
+            <button type="button" class="adm-eq-stat adm-eq-stat-pending" data-eq-status="pending" aria-pressed="false">
+              <strong id="cnt-eq-pending">0</strong>
+              <span>Pending</span>
+            </button>
+            <button type="button" class="adm-eq-stat adm-eq-stat-processing" data-eq-status="processing" aria-pressed="false">
+              <strong id="cnt-eq-processing">0</strong>
+              <span>Processing</span>
+            </button>
+            <button type="button" class="adm-eq-stat adm-eq-stat-sent" data-eq-status="sent" aria-pressed="false">
+              <strong id="cnt-eq-sent">0</strong>
+              <span>Sent</span>
+            </button>
+            <button type="button" class="adm-eq-stat adm-eq-stat-delivered" data-eq-status="delivered" aria-pressed="false">
+              <strong id="cnt-eq-delivered">0</strong>
+              <span>Delivered</span>
+            </button>
+            <button type="button" class="adm-eq-stat adm-eq-stat-failed" data-eq-status="failed" aria-pressed="false">
+              <strong id="cnt-eq-failed">0</strong>
+              <span>Failed</span>
+            </button>
+            <button type="button" class="adm-eq-stat adm-eq-stat-dead" data-eq-status="dead_letter" aria-pressed="false">
+              <strong id="cnt-eq-dead">0</strong>
+              <span>Dead Letter</span>
+            </button>
+          </div>
+
+          <div class="adm-eq-mode-strip" aria-label="Delivery mode totals across database">
+            <div class="adm-eq-mode-chip adm-eq-chip-mock">
+              <span>Simulated Successfully:</span>
+              <strong id="cnt-eq-simulated">0</strong>
+            </div>
+            <div class="adm-eq-mode-chip adm-eq-chip-mock-total">
+              <span>Mock-Mode Total:</span>
+              <strong id="cnt-eq-mock-total">0</strong>
+            </div>
+            <div class="adm-eq-mode-chip adm-eq-chip-live">
+              <span>Sent / Accepted (Live):</span>
+              <strong id="cnt-eq-live">0</strong>
+            </div>
+            <div class="adm-eq-mode-chip adm-eq-chip-unknown">
+              <span>Unknown / Historical Mode:</span>
+              <strong id="cnt-eq-unknown">0</strong>
+            </div>
+          </div>
+
+          <div class="adm-toolbar adm-eq-toolbar" role="search" aria-label="Search and filter email jobs">
+            <input type="search" id="f-email-q" class="adm-eq-search" placeholder="Search email, name or team ID" aria-label="Search email jobs" aria-describedby="adm-eq-search-help">
+            <select id="f-email-status" aria-label="Email status filter">
+              <option value="">All Jobs</option>
+              <option value="pending">Pending</option>
+              <option value="processing">Processing</option>
+              <option value="sent">Sent</option>
+              <option value="delivered">Delivered</option>
+              <option value="failed">Failed</option>
+              <option value="dead_letter">Dead Letter</option>
+            </select>
+            <select id="f-email-type" aria-label="Email type filter">
+              <option value="">All Email Types</option>
+              <option value="registration_confirmation">Registration Confirmation</option>
+              <option value="shortlisting_notification">Shortlisting Notification</option>
+              <option value="approval_notification">Approval Notification</option>
+              <option value="finalist_pack">Finalist Team Passes</option><option value="participant_pass">Participant Entry Pass</option>
+              <option value="rejection_notification">Rejection Notification</option>
+              <option value="cancellation_notification">Cancellation Notification</option>
+              <option value="withdrawal_confirmation">Withdrawal Confirmation</option>
+              <option value="inquiry_reply">Owl Post Reply</option>
+            </select>
+            <select id="f-email-mode" aria-label="Delivery mode filter">
+              <option value="">All Modes</option>
+              <option value="mock">Mock</option>
+              <option value="gmail">Live / Gmail</option><option value="resend">Live / Resend</option>
+              <option value="unknown">Unknown / Historical</option>
+            </select>
+            <select id="f-email-date" aria-label="Date range filter">
+              <option value="all">All Dates</option>
+              <option value="today">Today (IST)</option>
+              <option value="7d">Last 7 Days (IST)</option>
+              <option value="30d">Last 30 Days (IST)</option>
+              <option value="custom">Custom Date Range</option>
+            </select>
+            <div id="adm-eq-custom-dates" class="adm-eq-custom-dates" hidden>
+              <label class="adm-eq-date-field">
+                <span>From</span>
+                <input type="date" id="f-email-date-from" aria-label="Start date (IST)">
+              </label>
+              <label class="adm-eq-date-field">
+                <span>To</span>
+                <input type="date" id="f-email-date-to" aria-label="End date (IST)">
+              </label>
+            </div>
+            <button type="button" id="btn-email-clear" class="adm-btn adm-btn-ghost" hidden>Clear Filters</button>
+            <button type="button" id="btn-email-refresh" class="adm-btn adm-btn-ghost">Refresh</button>
+          </div>
+          <p id="adm-eq-search-help" class="adm-muted adm-eq-search-help">Search by recipient email, name, team reference, email type name (e.g. Owl Post Reply), or job ID.</p>
+
+          <div id="adm-eq-state" class="adm-eq-state" hidden aria-live="polite"></div>
+
+          <div class="adm-table-wrap adm-eq-table-wrap">
+            <table class="adm-table adm-eq-table">
+              <thead>
+                <tr>
+                  <th>Email Type</th>
+                  <th>Recipient</th>
+                  <th>Team Reference</th>
+                  <th>Status</th>
+                  <th>Attempts</th>
+                  <th>Delivery Mode</th>
+                  <th>Provider</th>
+                  <th>Timestamps (IST)</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="adm-email-tbody"></tbody>
+            </table>
+          </div>
+
+          <div id="adm-eq-pagination" class="adm-eq-pagination" aria-label="Email queue pagination">
+            <div class="adm-eq-page-size">
+              <label for="f-email-page-size">Rows per page</label>
+              <select id="f-email-page-size" aria-label="Email jobs per page">
+                <option value="25" selected>25</option>
+                <option value="50">50</option>
+                <option value="100">100</option>
+              </select>
+            </div>
+            <div class="adm-eq-page-controls">
+              <button type="button" id="btn-email-prev" class="adm-btn adm-btn-ghost" disabled>Previous</button>
+              <span id="adm-eq-page-info" class="adm-muted">Page 1 of 1</span>
+              <button type="button" id="btn-email-next" class="adm-btn adm-btn-ghost" disabled>Next</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Batch 4B: Individual Email Job Details & Preview Modal -->
+        <div id="adm-eq-detail-modal" class="adm-modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="eqd-title">
+          <div class="adm-modal-card adm-eq-modal-card">
+            <div class="adm-modal-head">
+              <div>
+                <p class="adm-kicker">EMAIL QUEUE DIAGNOSTICS</p>
+                <h2 id="eqd-title">Email Job Details</h2>
+              </div>
+              <button type="button" id="eqd-close-btn" class="adm-btn adm-btn-ghost adm-modal-x" aria-label="Close email job details">✕</button>
+            </div>
+
+            <div id="eqd-state" class="adm-eq-state" hidden aria-live="polite"></div>
+
+            <div id="eqd-body" class="adm-eq-modal-body" hidden>
+              <section class="adm-eq-section" aria-labelledby="eqd-sec-info">
+                <h3 id="eqd-sec-info">A. Email Information</h3>
+                <dl class="adm-eq-kv">
+                  <div><dt>Email Type</dt><dd id="eqd-type"></dd></div>
+                  <div><dt>Recipient Name</dt><dd id="eqd-recipient-name"></dd></div>
+                  <div><dt>Recipient Email</dt><dd id="eqd-recipient-email" class="adm-break"></dd></div>
+                  <div><dt>Team Reference</dt><dd id="eqd-team-ref" class="adm-break"></dd></div>
+                  <div><dt>Email Subject</dt><dd id="eqd-subject" class="adm-break"></dd></div>
+                  <div><dt>Job Identifier</dt><dd id="eqd-job-id" class="adm-eq-mono adm-break"></dd></div>
+                  <div><dt>Inquiry Reference</dt><dd id="eqd-inquiry-ref" class="adm-eq-mono adm-break"></dd></div>
+                </dl>
+              </section>
+
+              <section class="adm-eq-section" aria-labelledby="eqd-sec-deliv">
+                <h3 id="eqd-sec-deliv">B. Delivery Information</h3>
+                <dl class="adm-eq-kv">
+                  <div><dt>Processing Status</dt><dd id="eqd-status"></dd></div>
+                  <div><dt>Delivery Mode</dt><dd id="eqd-delivery-mode"></dd></div>
+                  <div><dt>Recorded Provider</dt><dd id="eqd-provider"></dd></div>
+                  <div><dt>Attempts Used</dt><dd id="eqd-attempts"></dd></div>
+                  <div><dt>Maximum Attempts</dt><dd id="eqd-max-attempts"></dd></div>
+                  <div><dt>Remaining Attempts</dt><dd id="eqd-remaining-attempts"></dd></div>
+                  <div><dt>Provider Message ID</dt><dd id="eqd-provider-id" class="adm-eq-mono adm-break"></dd></div>
+                </dl>
+              </section>
+
+              <section class="adm-eq-section" aria-labelledby="eqd-sec-times">
+                <h3 id="eqd-sec-times">C. Timestamps (IST)</h3>
+                <dl class="adm-eq-kv">
+                  <div><dt>Created</dt><dd id="eqd-created-at"></dd></div>
+                  <div><dt>Last Attempted</dt><dd id="eqd-attempted-at"></dd></div>
+                  <div><dt>Sent</dt><dd id="eqd-sent-at"></dd></div>
+                  <div><dt>Delivered</dt><dd id="eqd-delivered-at"></dd></div>
+                  <div><dt>Failed</dt><dd id="eqd-failed-at"></dd></div>
+                  <div><dt>Next Scheduled Retry</dt><dd id="eqd-next-retry-at"></dd></div>
+                </dl>
+              </section>
+
+              <section class="adm-eq-section" aria-labelledby="eqd-sec-preview">
+                <div class="adm-eq-sec-head">
+                  <h3 id="eqd-sec-preview">D. Email Preview</h3>
+                  <div class="adm-eq-prev-controls">
+                    <div id="eqd-prev-tabs" class="adm-eq-prev-tabs" hidden>
+                      <button type="button" id="eqd-tab-html" class="adm-btn adm-btn-gold" aria-pressed="true">Formatted Preview</button>
+                      <button type="button" id="eqd-tab-text" class="adm-btn adm-btn-ghost" aria-pressed="false">Plain Text</button>
+                    </div>
+                    <button type="button" id="eqd-expand-btn" class="adm-btn adm-btn-ghost" hidden>Expand Preview</button>
+                  </div>
+                </div>
+                <div id="eqd-prev-accuracy" class="adm-eq-accuracy-note"></div>
+                <div id="eqd-attachment" class="adm-eq-attachment" hidden></div>
+                <div id="eqd-prev-subject-bar" class="adm-eq-prev-subject" hidden>
+                  <span class="adm-meta-label">Subject:</span>
+                  <strong id="eqd-prev-subject"></strong>
+                </div>
+                <iframe id="eqd-prev-iframe" class="adm-eq-preview-frame" sandbox="" referrerpolicy="no-referrer" title="Sandboxed email preview" hidden></iframe>
+                <pre id="eqd-prev-text" class="adm-eq-preview-pre" hidden></pre>
+              </section>
+
+              <section class="adm-eq-section" aria-labelledby="eqd-sec-diag">
+                <h3 id="eqd-sec-diag">E. Diagnostics &amp; Event History</h3>
+                <div id="eqd-diag-box" class="adm-eq-diag-box" hidden></div>
+                <div id="eqd-retry-note" class="adm-eq-retry-note"></div>
+                <ul id="eqd-timeline" class="adm-eq-timeline"></ul>
+                <p id="eqd-history-note" class="adm-muted adm-eq-history-note" hidden></p>
+              </section>
+            </div>
+
+            <div class="adm-btn-row adm-modal-actions">
+              <button type="button" id="eqd-retry-btn" class="adm-btn adm-btn-gold" hidden>Retry Email Job</button>
+              <button type="button" id="eqd-done-btn" class="adm-btn adm-btn-ghost">Close</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Batch 4B: Safe Manual Retry Confirmation Modal -->
+        <div id="adm-eq-retry-modal" class="adm-modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="eqr-title">
+          <div class="adm-modal-card adm-eq-retry-card">
+            <div class="adm-modal-head">
+              <div>
+                <p class="adm-kicker">SAFE RETRY CONFIRMATION</p>
+                <h2 id="eqr-title">Confirm Manual Email Retry</h2>
+              </div>
+              <button type="button" id="eqr-close-btn" class="adm-btn adm-btn-ghost adm-modal-x" aria-label="Close retry confirmation">✕</button>
+            </div>
+
+            <div class="adm-modal-preview">
+              <dl class="adm-eq-kv">
+                <div><dt>Recipient Name</dt><dd id="eqr-recipient-name"></dd></div>
+                <div><dt>Recipient Email</dt><dd id="eqr-recipient-email" class="adm-break"></dd></div>
+                <div><dt>Email Type</dt><dd id="eqr-type"></dd></div>
+                <div><dt>Current Status</dt><dd id="eqr-status"></dd></div>
+                <div><dt>Attempt Count</dt><dd id="eqr-attempts"></dd></div>
+                <div><dt>Failure Reason</dt><dd id="eqr-reason" class="adm-break"></dd></div>
+                <div><dt>Job Delivery Mode</dt><dd id="eqr-job-mode"></dd></div>
+                <div><dt>App Delivery Mode</dt><dd id="eqr-app-mode"></dd></div>
+              </dl>
+            </div>
+
+            <div id="eqr-warning" class="adm-eq-retry-warn" role="note"></div>
+            <div id="eqr-error" class="adm-alert adm-alert-err" hidden role="alert"></div>
+
+            <div class="adm-btn-row adm-modal-actions">
+              <button type="button" id="eqr-cancel-btn" class="adm-btn adm-btn-ghost">Cancel</button>
+              <button type="button" id="eqr-confirm-btn" class="adm-btn adm-btn-gold">Confirm Retry</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Batch 4B.2: Expanded Email Preview Modal -->
+        <div id="adm-eq-expand-modal" class="adm-modal-backdrop adm-eq-expand-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="eqe-title">
+          <div class="adm-modal-card adm-eq-expand-card">
+            <div class="adm-modal-head">
+              <div>
+                <p class="adm-kicker">EXPANDED SANDBOXED PREVIEW</p>
+                <h2 id="eqe-title">Email Preview</h2>
+              </div>
+              <div class="adm-eq-prev-controls">
+                <div id="eqe-prev-tabs" class="adm-eq-prev-tabs" hidden>
+                  <button type="button" id="eqe-tab-html" class="adm-btn adm-btn-gold" aria-pressed="true">Formatted Preview</button>
+                  <button type="button" id="eqe-tab-text" class="adm-btn adm-btn-ghost" aria-pressed="false">Plain Text</button>
+                </div>
+                <button type="button" id="eqe-back-btn" class="adm-btn adm-btn-ghost">Back to Details</button>
+                <button type="button" id="eqe-close-btn" class="adm-btn adm-btn-ghost adm-modal-x" aria-label="Close expanded email preview">✕</button>
+              </div>
+            </div>
+            <div id="eqe-accuracy" class="adm-eq-accuracy-note"></div>
+            <div id="eqe-subject-bar" class="adm-eq-prev-subject" hidden>
+              <span class="adm-meta-label">Subject:</span>
+              <strong id="eqe-subject"></strong>
+            </div>
+            <iframe id="eqe-prev-iframe" class="adm-eq-expand-frame" sandbox="" referrerpolicy="no-referrer" title="Expanded sandboxed email preview" hidden></iframe>
+            <pre id="eqe-prev-text" class="adm-eq-expand-pre" hidden></pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: Event Settings -->
+      <section id="tab-settings" class="adm-panel-group" hidden>
+        <div class="adm-two-col">
+          <div class="adm-card">
+            <h2>Registration &amp; Event Controls</h2>
+            <form id="adm-settings-form" class="adm-form">
+              <label class="adm-check"><input type="checkbox" id="st-reg-open"> <span>Registrations Open</span></label>
+              <label class="adm-field"><span>Min Team Size (3–5)</span><input type="number" id="st-min-team" min="3" max="5" required></label>
+              <label class="adm-field"><span>Max Team Size (3–5)</span><input type="number" id="st-max-team" min="3" max="5" required></label>
+              <label class="adm-field"><span>Venue</span><input type="text" id="st-venue" required></label>
+              <button type="submit" class="adm-btn adm-btn-gold">Save Event Settings</button>
+            </form>
+          </div>
+          <div class="adm-card">
+            <h2>Active Tracks</h2>
+            <div id="adm-tracks-admin"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: Organizers -->
+      <section id="tab-organizers" class="adm-panel-group" hidden>
+        <div class="adm-two-col">
+          <div class="adm-card">
+            <h2>Provision Organizer</h2>
+            <form id="adm-org-form" class="adm-form">
+              <label class="adm-field"><span>Supabase Auth User UUID</span><input type="text" id="org-id" required placeholder="xxxxxxxx-xxxx-4xxx-xxxx-xxxxxxxxxxxx"></label>
+              <label class="adm-field"><span>Email</span><input type="email" id="org-email" required></label>
+              <label class="adm-field"><span>Display Name</span><input type="text" id="org-name" required></label>
+              <label class="adm-field"><span>Designated Role</span>
+                <input type="text" id="org-role-display" value="Super Admin" readonly aria-readonly="true">
+                <input type="hidden" id="org-role" value="super_admin">
+              </label>
+              <p class="adm-muted" style="margin:0;font-size:12px;">All authorized organizers require an existing Supabase Authentication account and receive equal Super Admin permissions.</p>
+              <button type="submit" class="adm-btn adm-btn-gold">Provision Super Admin</button>
+            </form>
+          </div>
+          <div class="adm-card">
+            <h2>Existing Organizers</h2>
+            <div id="adm-organizers-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: Audit Logs -->
+            <section id="tab-attendance" class="adm-panel-group" hidden>
+        <div class="adm-card">
+          <h2>Campus check-in</h2>
+          <p>Scan a pass or enter its identifier. Match the participant to their college ID before confirming entry.</p>
+          <form id="gate-form">
+            <input id="gate-code" aria-label="Pass identifier" placeholder="HWP27-…" required maxlength="26" autocomplete="off">
+            <button class="adm-btn adm-btn-gold">Verify pass</button>
+            <button type="button" class="adm-btn adm-btn-ghost" id="gate-camera">Scan QR</button>
+          </form>
+          <video hidden muted playsinline id="gate-feed" style="width:100%;max-width:420px"></video>
+          <p id="gate-result" role="status"></p>
+          <button hidden class="adm-btn adm-btn-green" id="gate-confirm">ID matched · Confirm entry</button>
+        </div>
+        <div class="adm-card">
+          <h2>Finalist attendance</h2>
+          <p id="gate-count" role="status"></p>
+          <input id="gate-filter" placeholder="Search name, team or reference" aria-label="Filter attendance">
+          <button class="adm-btn adm-btn-ghost" id="gate-refresh">Refresh</button>
+          <button class="adm-btn adm-btn-ghost" id="gate-export">Export all CSV</button>
+          <div style="overflow:auto;max-height:55vh"><table class="adm-table"><thead><tr><th>Team</th><th>Participant</th><th>Track</th><th>Arrival (IST)</th></tr></thead><tbody id="gate-list"></tbody></table></div>
+        </div>
+      </section>
+      <section id="tab-audit" class="adm-panel-group" hidden>
+        <div class="adm-card">
+          <h2>Administrative Audit Trail</h2>
+          <div class="adm-table-wrap">
+            <table class="adm-table">
+              <thead><tr><th>Time</th><th>Actor</th><th>Action</th><th>Target</th><th>Details</th></tr></thead>
+              <tbody id="adm-audit-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <!-- Accessible Manual Reply Confirmation Modal -->
+  <div id="adm-reply-modal" class="adm-modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="rm-title">
+    <div class="adm-modal-card">
+      <div class="adm-modal-head">
+        <div>
+          <p class="adm-kicker">OWL POST VERIFICATION</p>
+          <h2 id="rm-title">Confirm External Reply</h2>
+        </div>
+        <button type="button" id="rm-close-btn" class="adm-btn adm-btn-ghost adm-modal-x" aria-label="Close confirmation dialog">✕</button>
+      </div>
+      <p class="adm-modal-notice">Use this option only if you have already replied to this inquiry outside the dashboard.</p>
+
+      <div class="adm-modal-preview">
+        <div class="adm-modal-meta-row">
+          <div><span class="adm-meta-label">Sender:</span> <strong id="rm-sender-name"></strong> <span id="rm-sender-email" class="adm-muted adm-break"></span></div>
+          <div><span class="adm-meta-label">Category:</span> <span id="rm-topic"></span></div>
+          <div><span class="adm-meta-label">Received:</span> <span id="rm-received-at"></span></div>
+        </div>
+        <div class="adm-modal-msg-wrap">
+          <span class="adm-meta-label">Original Message</span>
+          <p id="rm-message-body" class="adm-owl-body"></p>
+        </div>
+      </div>
+
+      <form id="adm-reply-form" class="adm-form" novalidate>
+        <label class="adm-field" for="rm-reply-note">
+          <span>Internal Reply Confirmation Note (Required)</span>
+          <textarea id="rm-reply-note" rows="3" maxlength="1000" required placeholder="e.g., Replied externally via organizer email on 16 Dec with event details."></textarea>
+        </label>
+        <div id="rm-error" class="adm-alert adm-alert-err" hidden role="alert"></div>
+        <div class="adm-btn-row adm-modal-actions">
+          <button type="button" id="rm-cancel-btn" class="adm-btn adm-btn-ghost">Cancel</button>
+          <button type="submit" id="rm-confirm-btn" class="adm-btn adm-btn-gold">Confirm Reply</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Accessible Direct Email Reply Composer Modal -->
+  <div id="adm-composer-modal" class="adm-modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="cm-title">
+    <div class="adm-modal-card adm-composer-card">
+      <div class="adm-modal-head">
+        <div>
+          <p class="adm-kicker">OWL POST DISPATCH</p>
+          <h2 id="cm-title">Compose Direct Email Reply</h2>
+        </div>
+        <button type="button" id="cm-close-btn" class="adm-btn adm-btn-ghost adm-modal-x" aria-label="Close email composer">✕</button>
+      </div>
+
+      <div class="adm-modal-preview">
+        <div class="adm-modal-meta-row">
+          <div class="adm-cm-to-row">
+            <span class="adm-meta-label">To:</span>
+            <strong id="cm-sender-name"></strong>
+            <span id="cm-recipient-email" class="adm-cm-email-pill adm-break" aria-label="Read-only recipient email"></span>
+          </div>
+          <div><span class="adm-meta-label">Category:</span> <span id="cm-topic"></span> &nbsp;•&nbsp; <span class="adm-meta-label">Received:</span> <span id="cm-received-at"></span></div>
+        </div>
+        <details id="cm-orig-details" class="adm-cm-orig-details">
+          <summary>View Original Inquiry Message</summary>
+          <p id="cm-orig-message" class="adm-owl-body" style="margin-top:8px;"></p>
+        </details>
+      </div>
+
+      <form id="adm-composer-form" class="adm-form" novalidate>
+        <label class="adm-field" for="cm-subject">
+          <span>Email Subject</span>
+          <input type="text" id="cm-subject" maxlength="180" required placeholder="Re: Hackwarts — General Inquiry">
+        </label>
+
+        <label class="adm-field" for="cm-body">
+          <span>Reply Message</span>
+          <textarea id="cm-body" rows="6" maxlength="4000" required placeholder="Write a clear, helpful response to the participant or sponsor..."></textarea>
+          <div class="adm-cm-bar">
+            <span id="cm-char-count" class="adm-muted">0 / 4000 characters</span>
+            <button type="button" id="cm-preview-toggle" class="adm-btn adm-btn-ghost adm-btn-xs" aria-expanded="false">Show Email Preview</button>
+          </div>
+        </label>
+
+        <div id="cm-preview-box" class="adm-cm-email-preview" hidden aria-label="Formatted Hackwarts email preview">
+          <div class="adm-cm-prev-head">
+            <span class="adm-cm-prev-kicker">HACKSPHERE PRESENTS</span>
+            <strong>HACKWARTS</strong>
+            <div id="cm-prev-subject" class="adm-cm-prev-subj"></div>
+          </div>
+          <div class="adm-cm-prev-body">
+            <p id="cm-prev-greeting" class="adm-cm-prev-p"></p>
+            <p id="cm-prev-text" class="adm-cm-prev-p"></p>
+            <div id="cm-prev-cat" class="adm-cm-prev-cat"></div>
+            <p class="adm-cm-prev-sig">Warm regards,<br><strong>Hackwarts Organizing Team</strong><br>HackSphere</p>
+          </div>
+        </div>
+
+        <div id="cm-discard-bar" class="adm-alert" hidden role="alert">
+          <p style="margin:0 0 8px;">You have unsaved reply changes. Discard this draft?</p>
+          <div class="adm-btn-row" style="margin-top:0;">
+            <button type="button" id="cm-keep-btn" class="adm-btn adm-btn-ghost adm-btn-xs">Keep Editing</button>
+            <button type="button" id="cm-discard-btn" class="adm-btn adm-btn-red adm-btn-xs">Discard Draft</button>
+          </div>
+        </div>
+
+        <div id="cm-error" class="adm-alert adm-alert-err" hidden role="alert"></div>
+        <div class="adm-btn-row adm-modal-actions">
+          <button type="button" id="cm-cancel-btn" class="adm-btn adm-btn-ghost">Cancel</button>
+          <button type="submit" id="cm-send-btn" class="adm-btn adm-btn-gold">Send Reply</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/js/jsQR.js"></script>
+  <script src="/js/admin.js"></script>
+</body>
+</html>

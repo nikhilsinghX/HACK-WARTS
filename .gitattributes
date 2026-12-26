@@ -1,0 +1,16 @@
+# Exclude private environment files, local certificates, dependencies, and VCS metadata from shareable archives
+# Note: .gitattributes does not support '!' negation; list private env names explicitly so *.env.example is preserved.
+.env export-ignore
+.env.local export-ignore
+.env.development export-ignore
+.env.test export-ignore
+.env.production export-ignore
+backend/.env export-ignore
+backend/.env.local export-ignore
+backend/.env.development export-ignore
+backend/.env.test export-ignore
+backend/.env.production export-ignore
+backend/certs/ export-ignore
+node_modules/ export-ignore
+backend/node_modules/ export-ignore
+.git/ export-ignore

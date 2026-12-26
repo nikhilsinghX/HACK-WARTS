@@ -12,10 +12,10 @@ window.HW_CONFIG = {
   // Dates from Sponsorship Proposal PDF (tentative) — set to null to show "Date to be announced"
   EVENT_START: "2027-02-13T09:00:00+05:30",
   EVENT_END: "2027-02-14T09:00:00+05:30",
-  REG_OPEN_DATE: "18 Dec 2026 (Tentative)",
-  REG_DEADLINE: "2027-01-30T23:59:00+05:30",
-  REG_DEADLINE_LABEL: "30 Jan 2027 (Tentative)",
-  ROUND1_RESULT_LABEL: "7 Feb 2027 (Tentative)",
+  REG_OPEN_DATE: "After selection on Unstop",
+  REG_DEADLINE: "2027-02-12T23:59:00+05:30",
+  REG_DEADLINE_LABEL: "See your invitation",
+  ROUND1_RESULT_LABEL: "See Unstop",
   FINAL_ROUND_LABEL: "13–14 Feb 2027 (Tentative)",
 
   REG_OPEN: true, // false turns every Register button into "Registration closed"
@@ -349,7 +349,11 @@ window.HW_CONFIG = {
     ]
   },
 
-  // Backend endpoint: set to your API URL accepting POST JSON and returning {"reference":"HW-XXXX"}.
-  // While null, registration runs honestly in DEMO mode using browser localStorage.
-  API_URL: null
+  // Backend API endpoints: defaults to same-origin (/api/*) for port 5000 unified runtime
+  // or split hosting proxy; override window.HACKWARTS_API_BASE before config.js if needed.
+  API_BASE_URL: (typeof window !== "undefined" && window.HACKWARTS_API_BASE) || "",
+  EVENT_API_URL: ((typeof window !== "undefined" && window.HACKWARTS_API_BASE) || "") + "/api/event",
+  TRACKS_API_URL: ((typeof window !== "undefined" && window.HACKWARTS_API_BASE) || "") + "/api/tracks",
+  API_URL: ((typeof window !== "undefined" && window.HACKWARTS_API_BASE) || "") + "/api/registrations",
+  CONTACT_API_URL: ((typeof window !== "undefined" && window.HACKWARTS_API_BASE) || "") + "/api/contact"
 };

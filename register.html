@@ -8,6 +8,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Cinzel:wght@600;700&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500;1,700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="icon" href="/favicon.ico?v=e5c4a1f1f5" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon/favicon-32x32.png?v=e5c4a1f1f5">
+  <link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon/favicon-16x16.png?v=e5c4a1f1f5">
+  <link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon/favicon-48x48.png?v=e5c4a1f1f5">
+  <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/favicon-192x192.png?v=e5c4a1f1f5">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/favicon/apple-touch-icon.png?v=e5c4a1f1f5">
   <link rel="stylesheet" href="css/style.css?v=4287af4b9d">
 </head>
 <body data-page="register">
@@ -19,7 +25,7 @@
         <p class="eyebrow">THE HACKWARTS INVITATION</p>
         <h1 class="illustrated-title"><img src="assets/img/invitation-lettering.webp" alt="Accept Your Invitation"></h1>
         <img class="title-ribbon" src="assets/img/registration-ribbon.webp" alt="The Hackwarts Registration">
-        <p class="registration-intro">Assemble your team, choose your house, and send your entry to the Goblet.</p>
+        <p class="registration-intro">For teams shortlisted on Unstop only. Team leaders, register your entire offline team once using your shortlisted team name and leader email.</p>
         <ol class="progress-chips invitation-progress" aria-label="Registration steps">
           <li aria-current="step"><i data-ico="mail" aria-hidden="true"></i>1. Fill details</li>
           <li><i data-ico="people" aria-hidden="true"></i>2. Confirm team</li>
@@ -111,7 +117,7 @@
                     <input id="r-consent" name="consent" type="checkbox" required style="width:auto;margin-top:4px;">
                     <label for="r-consent" style="font-weight:500;">I confirm all details are accurate, agree to the Hackwarts Rules &amp; Code of Conduct, and have read the <a href="privacy.html" style="color:var(--burgundy);text-decoration:underline;">Privacy Notice</a>. *</label>
                   </div>
-                  <p style="margin:10px 0 0;font-family:var(--font-ui);font-size:12px;color:var(--parchment-muted);">Note: Until the live API endpoint is connected in config.js, entries are saved locally in demo mode (localStorage) and clearly marked on your receipt.</p>
+                  <p style="margin:10px 0 0;font-family:var(--font-ui);font-size:12px;color:var(--parchment-muted);">Note: Your team entry is validated and stored securely by the Hackwarts backend upon confirmation.</p>
                   <div class="step-actions">
                     <button class="btn-secondary" type="button" data-back>← Edit Details</button>
                     <button id="reg-submit" class="btn-primary" type="submit"><i data-ico="quill"></i> Submit Entry to the Goblet</button>
@@ -136,9 +142,9 @@
           <div class="dark-panel">
             <div class="panel-head"><i data-ico="cal" class="ico-gold"></i><h3>Key Dates (Tentative)</h3></div>
             <ul class="rules-list registration-dates">
-              <li><strong>Reg Opens</strong> 18 Dec 2026</li>
-              <li><strong>Deadline</strong> <mark>30 Jan 2027</mark></li>
-              <li><strong>Round 1 Results</strong> 7 Feb 2027</li>
+              <li><strong>Access</strong> Invited leaders</li>
+              <li><strong>Deadline</strong> <mark>See your invitation</mark></li>
+              <li><strong>Selection</strong> Via Unstop</li>
               <li><strong>Final Round</strong> 13–14 Feb 2027</li>
             </ul>
           </div>
@@ -147,14 +153,14 @@
             <ul class="rules-list">
               <li>Submit one entry per team.</li>
               <li>Save your reference ID from the receipt on Event Details.</li>
-              <li>Shortlisted teams will receive campus check-in instructions.</li>
+              <li>The leader receives all individual PDF passes in one email.</li>
             </ul>
           </div>
           <div class="dark-panel">
             <div class="panel-head"><i data-ico="help" class="ico-gold"></i><h3>Frequently Asked Questions</h3></div>
-            <details><summary>Who can register?</summary><p>Students from any college can enter in teams of 3–5.</p></details>
+            <details><summary>Who can register?</summary><p>Only invited leaders can register their finalists in teams of 3–5.</p></details>
             <details><summary>Is registration free?</summary><p>Yes. There is no team registration fee.</p></details>
-            <details><summary>What happens after submission?</summary><p>Save your reference ID and watch for the Round 1 shortlist.</p></details>
+            <details><summary>What happens after submission?</summary><p>Save your reference ID. Share each pass privately with its named participant.</p></details>
             <a href="event.html#faq">All event questions →</a>
           </div>
         </aside>
@@ -179,12 +185,12 @@
           <span class="flow-arrow" aria-hidden="true">→</span>
           <div class="flow-step">
             <img class="flow-art" width="80" height="80" src="assets/img/step-chalice.webp" alt="">
-            <span>It is Delivered to the Goblet</span>
+            <span>Leader Receives All Passes</span>
           </div>
           <span class="flow-arrow" aria-hidden="true">→</span>
           <div class="flow-step">
             <img class="flow-art" width="80" height="80" src="assets/img/step-towers.webp" alt="">
-            <span>Your Entry Awaits Shortlisting</span>
+            <span>Bring Your Pass and College ID</span>
           </div>
         </div>
       </div>
@@ -192,9 +198,9 @@
 
   </main>
   <div id="site-footer"></div>
-  <script src="js/config.js?v=211b83893f"></script>
+  <script src="js/config.js?v=finalists09"></script>
   <script src="js/art.js?v=fc519bd758"></script>
-  <script src="js/main.js?v=a57c62a4fc"></script>
+  <script src="js/main.js?v=finalists09"></script>
   <script src="js/magic.js?v=74801144de"></script>
 </body>
 </html>
