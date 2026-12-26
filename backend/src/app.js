@@ -78,6 +78,8 @@ export function createApp(config = defaultEnv, overrides = {}) {
   );
 
   const apiLimiter = rateLimit({
+    // Render probes this DB-free endpoint every few seconds, even during check-in.
+    skip: (req) => (req.method === "GET" || req.method === "HEAD") && /^\/health\/?$/.test(req.path),
     windowMs: overrides.rateLimitWindowMs ?? config.rateLimitWindowMs,
     limit: overrides.rateLimitMax ?? config.rateLimitMax,
     standardHeaders: "draft-7",

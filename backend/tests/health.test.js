@@ -125,13 +125,17 @@ describe("Hackwarts Backend Phase 1 Foundation", () => {
   it("enforces configurable API rate limits in isolation", async () => {
     const limitedApp = createApp(buildTestConfig({ rateLimitMax: 2, rateLimitWindowMs: 60000 }));
 
-    const r1 = await request(limitedApp).get("/api/health");
-    const r2 = await request(limitedApp).get("/api/health");
-    const r3 = await request(limitedApp).get("/api/health");
+    const r1 = await request(limitedApp).get("/api/unknown");
+    const r2 = await request(limitedApp).get("/api/unknown");
+    const r3 = await request(limitedApp).get("/api/unknown");
 
-    expect(r1.status).toBe(200);
-    expect(r2.status).toBe(200);
+    expect(r1.status).toBe(404);
+    expect(r2.status).toBe(404);
     expect(r3.status).toBe(429);
+    await request(limitedApp).get("/api/health").expect(200);
+    await request(limitedApp).head("/api/health/").expect(200);
+    await request(limitedApp).get("/api/ready").expect(429);
+    await request(limitedApp).post("/api/health").expect(429);
     expect(r3.body).toEqual({
       success: false,
       error: {
