@@ -1942,13 +1942,33 @@
       drawRoster();
     }catch(e){if(state.admin)gate("count").textContent="Refresh failed. "+e.message;}
   }
+  async function checkGatePass(code,confirm,token){
+    // A lost confirmation response may still mean a recorded arrival.
+    const delays=confirm?[0]:[0,2000,5000,10000];
+    for(const delay of delays){
+      if(delay){
+        gate("result").textContent="Server unavailable. Retrying pass verification…";
+        await new Promise(resolve=>setTimeout(resolve,delay));
+      }
+      if(generation!==token)return;
+      try{
+        return (await api("/api/admin/attendance/"+(confirm?"check-in":"verify"),{method:"POST",body:{code}})).data;
+      }catch(e){
+        if(generation!==token)return;
+        if(e.name!=="TypeError" && ![502,503,504].includes(e.status))throw e;
+      }
+    }
+    throw new Error(confirm
+      ?"Entry status unknown. Verify this pass again before admitting or confirming."
+      :"Server unavailable. Wait a minute and verify again. Eligibility has not been checked.");
+  }
   async function verifyEntry(confirm){
     const code=confirm?verified:gate("code").value.trim();
     stopScan();
     const token=generation;
     gate("result").textContent="Checking…";
     try{
-      const r=(await api("/api/admin/attendance/"+(confirm?"check-in":"verify"),{method:"POST",body:{code}})).data;
+      const r=await checkGatePass(code,confirm,token);
       if(generation!==token)return;
       gate("result").textContent=[r.arrived_at?(confirm?"Entry confirmed":"Already checked in")+" · "+arrival(r):"Eligible · Check college ID",r.full_name,r.team_name,r.reference_code,r.track,r.arrived+"/"+r.total+" present"].join(" | ");
       if(!r.arrived_at){verified=code;gate("confirm").hidden=false;}

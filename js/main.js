@@ -3634,14 +3634,20 @@
     if (!window.fetch || !window.location || !/^https?:$/i.test(window.location.protocol)) return;
     if (!C.EVENT_API_URL || !C.TRACKS_API_URL) return;
 
-    Promise.all([
-      fetch(C.EVENT_API_URL, { headers: { Accept: "application/json" } }).then(function (r) {
-        return r.ok ? r.json() : null;
-      }).catch(function () { return null; }),
-      fetch(C.TRACKS_API_URL, { headers: { Accept: "application/json" } }).then(function (r) {
-        return r.ok ? r.json() : null;
-      }).catch(function () { return null; })
-    ]).then(function (results) {
+    async function readConfig(url) {
+      for (const delay of [0, 3000, 10000, 20000, 30000]) {
+        if (delay) await new Promise(resolve => setTimeout(resolve, delay));
+        try {
+          const response = await fetch(url, {cache:"no-store", headers:{Accept:"application/json"}});
+          if (response.ok) return await response.json();
+          if (![502,503,504].includes(response.status)) return null;
+        } catch (error) {
+          if (error.name !== "TypeError") return null;
+        }
+      }
+      return null;
+    }
+    Promise.all([readConfig(C.EVENT_API_URL), readConfig(C.TRACKS_API_URL)]).then(function (results) {
       var evPayload = results[0] && results[0].event;
       var trPayload = results[1] && results[1].tracks;
 

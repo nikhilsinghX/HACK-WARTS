@@ -5,7 +5,7 @@ services:
     runtime: node
     plan: free
     region: singapore
-    branch: preview/finalist-checkin
+    branch: main
     autoDeploy: false
     buildCommand: npm --prefix backend ci
     startCommand: npm --prefix backend start
