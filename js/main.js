@@ -33,8 +33,7 @@
     ["about.html", "about", "About"],
     ["event.html", "event", "Event Details"],
     ["legends.html", "legends", "Hall of Legends"],
-    ["register.html", "register", "Registration"],
-    ["about.html#contact", "contact", "Contact"]
+    ["register.html", "register", "Registration"]
   ];
   var ctaHtml = C.REG_OPEN
     ? '<a class="btn-primary header-cta" href="register.html">' + window.hwIco("quill") + ' Finalist Registration</a>'
