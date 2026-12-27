@@ -35,7 +35,12 @@
     ["legends.html", "legends", "Hall of Legends"],
     ["register.html", "register", "Registration"]
   ];
-  var ctaHtml = C.REG_OPEN
+  var openingLabel = $("#home-registration-label");
+  var beforeOpening = openingLabel && Date.now() < Date.parse("2027-02-04T00:00:00+05:30");
+  if (openingLabel && !beforeOpening) openingLabel.textContent = "Accept Your Invitation →";
+  var ctaHtml = beforeOpening
+    ? '<a class="btn-primary header-cta" href="register.html">' + window.hwIco("quill") + ' ' + openingLabel.textContent + '</a>'
+    : C.REG_OPEN
     ? '<a class="btn-primary header-cta" href="register.html">' + window.hwIco("quill") + ' Finalist Registration</a>'
     : '<span class="btn-primary header-cta" aria-disabled="true">Registration Closed</span>';
 
@@ -3667,7 +3672,7 @@
         var deadlinePassed = C.REG_DEADLINE && !isNaN(new Date(C.REG_DEADLINE).getTime()) && new Date(C.REG_DEADLINE).getTime() < Date.now();
         var effectivelyClosed = !C.REG_OPEN || deadlinePassed;
         var ctaEl = $(".header-cta");
-        if (ctaEl && effectivelyClosed) {
+        if (ctaEl && effectivelyClosed && !beforeOpening) {
           ctaEl.textContent = "Registration Closed";
           ctaEl.setAttribute("aria-disabled", "true");
           ctaEl.removeAttribute("href");
