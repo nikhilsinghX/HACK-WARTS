@@ -1,10 +1,11 @@
 {
   "cleanUrls": true,
   "redirects": [
-    { "source": "/admin", "destination": "https://hackwarts-backend-asia.onrender.com/admin", "permanent": false },
-    { "source": "/admin.html", "destination": "https://hackwarts-backend-asia.onrender.com/admin", "permanent": false }
+    { "source": "/admin", "destination": "/council-start", "permanent": false },
+    { "source": "/admin.html", "destination": "/council-start", "permanent": false }
   ],
   "rewrites": [
+    { "source": "/api/health", "destination": "https://hackwarts-backend-asia.onrender.com/api/health" },
     { "source": "/api/event", "destination": "https://hackwarts-backend-asia.onrender.com/api/event" },
     { "source": "/api/tracks", "destination": "https://hackwarts-backend-asia.onrender.com/api/tracks" },
     {
